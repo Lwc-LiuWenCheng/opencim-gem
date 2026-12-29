@@ -28,11 +28,7 @@ GEM 设备模拟器：每次运行模拟一台 GEM 设备，维护一条 HSMS �
 
 ## 构建与测试
 
-需要 .NET SDK 10.0.403（见 `global.json`）。首次使用加载工作区环境：
-
-```bash
-source /home/lwc/workspace/env/env.sh
-```
+需要 .NET SDK 10.0.403（见 `global.json`）。确保 `dotnet --version` 指向该 SDK 后即可继续。
 
 默认 `NuGet.config` 只配置 nuget.org；本地联调、尚未发布 `OpenCIM.SECS.*` 时，先打包核心仓库到同级 `.local-feed`，再用 `NuGet.ci.config` 还原：
 
