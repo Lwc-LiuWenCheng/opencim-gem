@@ -67,7 +67,13 @@ public sealed class RuntimeIntegrationTests
         Assert.Contains(txOnline.Entries, e => e.Header?.Stream == 1 && e.Header?.Function == 1 && e.Source == "operator");
         var stateLogs = await client.ReadLogsAsync("state", 500, 0);
         Assert.Contains(stateLogs.Entries, e => e.Model == "control" && e.From == "ATTEMPT ON-LINE" && e.To == "ON-LINE LOCAL" && e.Event == "controlStateLocal");
-        Assert.Contains(txOnline.Entries, e => e.Source == "event" && e.Name == "controlStateLocal" && EventCeid(e.Body) == 2);
+        await Wait.UntilAsync(
+            async () =>
+            {
+                var entries = await client.ReadLogsAsync("tx", 500, 0);
+                return entries.Entries.Any(e => e.Source == "event" && e.Name == "controlStateLocal" && EventCeid(e.Body) == 2);
+            },
+            "device did not send controlStateLocal event");
         Assert.Contains((await client.ListSvsAsync()), sv => sv.Id == 2001 && sv.Value.GetString() == "ON-LINE LOCAL");
         Assert.Contains((await client.ListSvsAsync()), sv => sv.Id == 2002 && sv.Value.GetString() == "COMMUNICATING");
 

@@ -177,7 +177,7 @@ public sealed class CliMcpUiTests
             {"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"sim_operator","arguments":{"action":"offline"}}}
             {"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"unknown_tool","arguments":{}}}
             {"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"sim_shutdown","arguments":{}}}
-            """.Replace("CONFIG_PATH", devicePath, StringComparison.Ordinal);
+            """.Replace("\"CONFIG_PATH\"", JsonSerializer.Serialize(devicePath), StringComparison.Ordinal);
         using var mcpInput = new MemoryStream(Encoding.UTF8.GetBytes(requests + "\n"));
         using var mcpOutput = new MemoryStream();
         using var mcpErr = new StringWriter();
