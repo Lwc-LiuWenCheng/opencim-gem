@@ -1,0 +1,85 @@
+{
+  "format": "eap-sim-device-type",
+  "version": 1,
+  "id": "loadport-gem",
+  "extends": "generic-gem",
+  "identity": {
+    "mdln": "LP-SIM",
+    "softrev": "1.0.0"
+  },
+  "stateMachine": {
+    "commMode": "hostInitiated",
+    "initialControl": "EQUIPMENT-OFF-LINE",
+    "onlineSubstate": "local",
+    "attemptOnlineFailure": "EQUIPMENT-OFF-LINE"
+  },
+  "variables": [
+    { "id": 2001, "name": "ControlState", "type": "ascii", "default": "OFF-LINE", "editable": false, "builtin": "controlState", "group": "State" },
+    { "id": 2002, "name": "CommunicationsState", "type": "ascii", "default": "WAIT CR FROM HOST", "editable": false, "builtin": "communicationsState", "group": "State" },
+    { "id": 2003, "name": "ProcessingState", "type": "ascii", "default": "IDLE", "editable": false, "builtin": "processingState", "group": "State" },
+    { "id": 3001, "name": "LP1.CarrierId", "type": "ascii", "default": "FOUP-0001", "range": { "maxLength": 20 }, "editable": true, "group": "LoadPort" },
+    { "id": 3002, "name": "LP1.Barcode", "type": "ascii", "default": "BC-FOUP-0001", "range": { "maxLength": 32 }, "editable": true, "group": "LoadPort" },
+    { "id": 3003, "name": "LP1.Occupied", "type": "bool", "default": false, "editable": true, "group": "LoadPort" }
+  ],
+  "events": {
+    "equipmentOffline": { "ceid": 1, "reports": [] },
+    "controlStateLocal": { "ceid": 2, "reports": [] },
+    "controlStateRemote": { "ceid": 3, "reports": [] },
+    "carrierArrived": {
+      "ceid": 6001,
+      "reports": [
+        { "rptid": 101, "variables": [3001, 3002] }
+      ]
+    },
+    "carrierRemoved": { "ceid": 6002, "reports": [] }
+  },
+  "stations": [
+    {
+      "id": "LP1",
+      "name": "Load Port 1",
+      "kind": "loadport",
+      "occupiedSv": 3003,
+      "carrierIdSv": 3001,
+      "barcodeSv": 3002,
+      "scenarios": {
+        "carrierArrived": "lp1.carrierArrived",
+        "carrierRemoved": "lp1.carrierRemoved"
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "lp1.carrierArrived",
+      "label": "载具到达 LP1",
+      "group": "LoadPort",
+      "inputs": [
+        {
+          "name": "carrierId",
+          "label": "载具ID",
+          "type": "select",
+          "default": "FOUP-0001",
+          "options": ["FOUP-0001", "FOUP-0002"]
+        }
+      ],
+      "steps": [
+        { "action": "setSv", "id": 3003, "value": true },
+        { "action": "setSv", "id": 3001, "value": "${input.carrierId}" },
+        { "action": "setSv", "id": 3002, "value": "BC-${input.carrierId}" },
+        { "action": "report", "event": "carrierArrived" },
+        { "action": "log", "message": "载具 ${input.carrierId} 到达 LP1，已按配置上报载具ID与条码" }
+      ]
+    },
+    {
+      "id": "lp1.carrierRemoved",
+      "label": "载具离开 LP1",
+      "group": "LoadPort",
+      "steps": [
+        { "action": "setSv", "id": 3003, "value": false },
+        { "action": "setSv", "id": 3001, "value": "" },
+        { "action": "setSv", "id": 3002, "value": "" },
+        { "action": "report", "event": "carrierRemoved" },
+        { "action": "log", "message": "载具离开 LP1" }
+      ]
+    }
+  ]
+}

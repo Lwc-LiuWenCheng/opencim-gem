@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-aot:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout GEM
+        uses: actions/checkout@v4
+        with:
+          path: opencim-gem
+
+      - name: Checkout core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.repo.owner.login || github.repository_owner }}/opencim-secs
+          path: opencim-secs
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build local core packages
+        working-directory: opencim-secs
+        run: dotnet pack OpenCIM.SECS.slnx -c Release -o ../.local-feed -p:Version=0.0.0-ci -p:PackageVersion=0.0.0-ci -p:NuGetAudit=false
+
+      - name: Restore GEM
+        working-directory: opencim-gem
+        run: dotnet restore OpenCIM.GEM.slnx --configfile NuGet.ci.config -p:OpenCimSecsVersion=0.0.0-ci -p:NuGetAudit=false
+
+      - name: Build GEM
+        working-directory: opencim-gem
+        run: dotnet build OpenCIM.GEM.slnx -c Release --no-restore -warnaserror -p:NuGetAudit=false -p:OpenCimSecsVersion=0.0.0-ci
+
+      - name: Test GEM
+        working-directory: opencim-gem
+        run: dotnet test OpenCIM.GEM.slnx -c Release --no-build --no-restore
+
+      - name: Restore GEM for AOT RID
+        working-directory: opencim-gem
+        run: dotnet restore src/OpenCIM.GEM.EquipmentSim.Cli/OpenCIM.GEM.EquipmentSim.Cli.csproj -r ${{ matrix.rid }} --configfile NuGet.ci.config -p:OpenCimSecsVersion=0.0.0-ci -p:NuGetAudit=false
+
+      - name: Install Native AOT prerequisites (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Publish Native AOT (Linux)
+        if: runner.os == 'Linux'
+        working-directory: opencim-gem
+        run: dotnet publish src/OpenCIM.GEM.EquipmentSim.Cli/OpenCIM.GEM.EquipmentSim.Cli.csproj -c Release -r ${{ matrix.rid }} -o artifacts/publish/${{ matrix.rid }} --no-restore -p:NuGetAudit=false -p:OpenCimSecsVersion=0.0.0-ci
+
+      - name: Publish Native AOT (Windows)
+        if: runner.os == 'Windows'
+        working-directory: opencim-gem
+        run: dotnet publish src/OpenCIM.GEM.EquipmentSim.Cli/OpenCIM.GEM.EquipmentSim.Cli.csproj -c Release -r ${{ matrix.rid }} -o artifacts/publish/${{ matrix.rid }} --no-restore -p:NuGetAudit=false -p:OpenCimSecsVersion=0.0.0-ci
+
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        working-directory: opencim-gem
+        run: ./artifacts/publish/${{ matrix.rid }}/eapsim version
+
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        working-directory: opencim-gem
+        shell: pwsh
+        run: .\artifacts\publish\${{ matrix.rid }}\eapsim.exe version
+
+      - name: Upload AOT executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: eapsim-${{ matrix.rid }}
+          path: opencim-gem/artifacts/publish/${{ matrix.rid }}

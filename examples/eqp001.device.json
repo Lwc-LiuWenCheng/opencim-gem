@@ -1,0 +1,17 @@
+{
+  "format": "eap-sim-device",
+  "version": 1,
+  "eqpNo": "EQP001",
+  "type": "loadport-gem.type.json",
+  "connection": {
+    "role": "passive",
+    "listenHost": "127.0.0.1",
+    "listenPort": 5000,
+    "deviceId": 1
+  },
+  "overrides": {
+    "variables": {
+      "3001": "FOUP-0001"
+    }
+  }
+}

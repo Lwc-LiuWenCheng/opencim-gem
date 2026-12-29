@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenCIM.GEM.EquipmentSim/OpenCIM.GEM.EquipmentSim.csproj" />
+    <Project Path="src/OpenCIM.GEM.EquipmentSim.Cli/OpenCIM.GEM.EquipmentSim.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenCIM.GEM.EquipmentSim.Tests/OpenCIM.GEM.EquipmentSim.Tests.csproj" />
+  </Folder>
+</Solution>

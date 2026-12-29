@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>eapsim</AssemblyName>
+    <RootNamespace>OpenCim.Gem.EquipmentSim.Cli</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <StripSymbols>true</StripSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\OpenCIM.GEM.EquipmentSim\OpenCIM.GEM.EquipmentSim.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Ui\index.html" LogicalName="OpenCIM.GemUi.index.html" />
+    <EmbeddedResource Include="Ui\app.js" LogicalName="OpenCIM.GemUi.app.js" />
+    <EmbeddedResource Include="Ui\style.css" LogicalName="OpenCIM.GemUi.style.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenCIM.GEM.EquipmentSim.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OpenCIM.GEM.EquipmentSim\OpenCIM.GEM.EquipmentSim.csproj" />
+    <ProjectReference Include="..\..\src\OpenCIM.GEM.EquipmentSim.Cli\OpenCIM.GEM.EquipmentSim.Cli.csproj" />
+    <PackageReference Include="OpenCIM.SECS.Connector" />
+    <PackageReference Include="OpenCIM.SECS.Parser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
