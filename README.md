@@ -30,14 +30,10 @@ GEM 设备模拟器：每次运行模拟一台 GEM 设备，维护一条 HSMS �
 
 需要 .NET SDK 10.0.403（见 `global.json`）。确保 `dotnet --version` 指向该 SDK 后即可继续。
 
-默认 `NuGet.config` 只配置 nuget.org；本地联调、尚未发布 `OpenCIM.SECS.*` 时，先打包核心仓库到同级 `.local-feed`，再用 `NuGet.ci.config` 还原：
+默认 `NuGet.config` 只配置 nuget.org；`OpenCIM.SECS.*` 从已发布的 NuGet 包还原（默认版本 `0.1.0`）：
 
 ```bash
-# 在 opencim-secs 仓库（与本仓库同级）
-dotnet pack OpenCIM.SECS.slnx -c Release -o ../.local-feed
-
-# 在 opencim-gem 仓库
-dotnet restore OpenCIM.GEM.slnx --configfile NuGet.ci.config -p:NuGetAudit=false
+dotnet restore OpenCIM.GEM.slnx -p:NuGetAudit=false
 dotnet build OpenCIM.GEM.slnx -c Release --no-restore -p:NuGetAudit=false -warnaserror
 dotnet test OpenCIM.GEM.slnx -c Release --no-build --no-restore
 ```
@@ -107,8 +103,8 @@ Linux 本机链接需要 `clang` 与 `zlib1g-dev`；Windows 需要 Visual Studio
 
 ## CI/CD 与发布
 
-- `.github/workflows/ci.yml`：push / PR / 手动触发。检出同一 owner 的 `opencim-secs`（PR 取目标仓库 owner），以 `0.0.0-ci` 打包核心库到 `.local-feed`，经 `NuGet.ci.config` 还原，在 Ubuntu/Windows 构建、测试、Native AOT 发布，运行 `eapsim version` 冒烟并上传 artifact。
-- `.github/workflows/release.yml`：`vX.Y.Z` 标签触发。检出 `opencim-secs` 同名标签，以标签版本打包并覆盖依赖版本和 `eapsim` 自身版本，生成 `eapsim-linux-x64.tar.gz` / `eapsim-win-x64.zip` 并附加到 GitHub Release。
+- `.github/workflows/ci.yml`：push / PR / 手动触发。在 Ubuntu/Windows 上从 nuget.org 还原 `OpenCIM.SECS.*`（默认版本 `0.1.0`），构建、测试、Native AOT 发布，运行 `eapsim version` 冒烟并上传 artifact。
+- `.github/workflows/release.yml`：`vX.Y.Z` 标签触发。从 nuget.org 以同名版本还原 `OpenCIM.SECS.*` 包，并覆盖依赖版本和 `eapsim` 自身版本，生成 `eapsim-linux-x64.tar.gz` / `eapsim-win-x64.zip` 并附加到 GitHub Release。
 - 本仓库不发布 NuGet 包。发布列车：先给 `opencim-secs` 打标签并发布 NuGet，再给本仓库打同名标签。
 
 ## 许可
